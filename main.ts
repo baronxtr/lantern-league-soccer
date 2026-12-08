@@ -21,7 +21,12 @@ mkdirSync(out, { recursive: true });
 cpSync(join(here, "game"), join(out, "game"), { recursive: true });
 mkdirSync(join(out, "screenshots"), { recursive: true });
 if (existsSync(join(here, "screenshots"))) {
-  cpSync(join(here, "screenshots"), join(out, "screenshots"), { recursive: true });
+  // Skip dotfiles such as .gitkeep: output names must be plain relative
+  // names, and the grader rejects a path part starting with a dot.
+  cpSync(join(here, "screenshots"), join(out, "screenshots"), {
+    recursive: true,
+    filter: (src) => !src.split("/").pop()?.startsWith("."),
+  });
 }
 
 writeFileSync(
